@@ -1,0 +1,22 @@
+SOC ALERT TRIAGE & INCIDENT CASE MANAGER
+Complete PDF-aligned project package
+
+1. Extract this ZIP into a new folder.
+2. Open PowerShell in the folder containing app.py.
+3. Run:
+   py -3 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m streamlit run app.py
+4. In the sidebar, enter the analyst name and click "Load Built-in Demo Dataset".
+5. To run the automated verification suite:
+   .\.venv\Scripts\python.exe -m pytest -v
+
+The bundled demo has 36 synthetic records and a five-stage a.hassan / FIN-LAPTOP-12 attack simulation.
+The tests/fixtures folder contains exact 30-record CSV and JSON files for PDF acceptance test TC-01.
+The app uses local SQLite only. No live API, SIEM, EDR, firewall, or threat-intelligence connection is configured.
+
+On an organization-managed device, install dependencies only through your institution's approved method.
+Do not disable or bypass Windows Application Control / Device Guard policies.
+
+See README.md for setup, data model, UI guide, SLA rules, reports, and test instructions.
+See COMPLIANCE_MATRIX.md for the requirements-to-implementation mapping.

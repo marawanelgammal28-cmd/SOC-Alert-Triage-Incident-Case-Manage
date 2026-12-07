@@ -1,0 +1,132 @@
+{
+  "phishing_attachment": {
+    "mitre_tactic": "Initial Access (TA0001)",
+    "mitre_technique": "Phishing: Spearphishing Attachment (T1566.001)",
+    "false_positive_checks": [
+      "Validate the sender, message headers, delivery path, and whether the attachment was expected by the recipient.",
+      "Compare the attachment hash and file type with approved business documents and known internal templates.",
+      "Check mail gateway verdicts and endpoint execution telemetry to determine whether the file was opened or launched."
+    ],
+    "containment_steps": [
+      "Use the approved mail-security workflow to quarantine matching messages and prevent further delivery.",
+      "Preserve the message and attachment as evidence, then follow the endpoint response process for affected systems."
+    ]
+  },
+  "suspicious_powershell": {
+    "mitre_tactic": "Execution (TA0002)",
+    "mitre_technique": "Command and Scripting Interpreter: PowerShell (T1059.001)",
+    "false_positive_checks": [
+      "Verify the script path, signer, hash, parent process, and whether the command line matches an approved administrative task.",
+      "Confirm the activity with the endpoint owner and compare it with the documented software deployment or maintenance window.",
+      "Review process ancestry and nearby endpoint events for encoded commands, unusual child processes, or unexpected network activity."
+    ],
+    "containment_steps": [
+      "Preserve process, command-line, and endpoint telemetry before taking action where operationally safe.",
+      "Use the organization's approved endpoint isolation or process-containment procedure if malicious execution is confirmed."
+    ]
+  },
+  "privilege_escalation": {
+    "mitre_tactic": "Privilege Escalation (TA0004)",
+    "mitre_technique": "Exploitation for Privilege Escalation (T1068)",
+    "false_positive_checks": [
+      "Check change tickets and privileged-access records for an approved elevation or software installation.",
+      "Verify the account, process, executable signer, and parent process against the host's normal administration pattern.",
+      "Correlate the event with authentication, endpoint, and configuration-management logs for the same user and host."
+    ],
+    "containment_steps": [
+      "Preserve relevant endpoint and identity evidence, then follow the approved privileged-account containment procedure.",
+      "Review newly created accounts, privilege assignments, and persistence indicators before restoring normal access."
+    ]
+  },
+  "lateral_movement_smb": {
+    "mitre_tactic": "Lateral Movement (TA0008)",
+    "mitre_technique": "Remote Services: SMB/Windows Admin Shares (T1021.002)",
+    "false_positive_checks": [
+      "Check approved software deployment, backup, and endpoint-management jobs that use SMB administrative shares.",
+      "Confirm source and destination ownership, the initiating account, and whether a change ticket authorizes the connection.",
+      "Correlate authentication and endpoint process telemetry to determine whether the SMB session followed suspicious execution."
+    ],
+    "containment_steps": [
+      "Preserve SMB session, authentication, and endpoint records before following the approved access-restriction process.",
+      "Review other destinations contacted by the account and follow the organization's identity and endpoint incident workflow."
+    ]
+  },
+  "unusual_outbound_dns": {
+    "mitre_tactic": "Command and Control (TA0011)",
+    "mitre_technique": "Application Layer Protocol: DNS (T1071.004)",
+    "false_positive_checks": [
+      "Check whether the queried domains belong to approved security tools, content-delivery services, or business applications.",
+      "Compare query volume, record type, response pattern, and domain age with the host's usual DNS behavior.",
+      "Correlate the DNS activity with process execution and proxy records to identify the requesting application."
+    ],
+    "containment_steps": [
+      "Preserve DNS and endpoint telemetry, then apply the organization's approved domain-blocking or sinkhole workflow if confirmed.",
+      "Investigate the originating process and host using the standard endpoint response procedure."
+    ]
+  },
+  "port_scan_internal": {
+    "mitre_tactic": "Discovery (TA0007)",
+    "mitre_technique": "Network Service Discovery (T1046)",
+    "false_positive_checks": [
+      "Check scanner inventory, source ownership, approved scan ranges, and the authorized scanning schedule.",
+      "Compare destination lists and scan rate with the organization's normal vulnerability-management profile.",
+      "Confirm whether a network change, asset-discovery job, or troubleshooting session explains the connections."
+    ],
+    "containment_steps": [
+      "Confirm source ownership and pause or restrict only unapproved scanning through the normal network process.",
+      "Review contacted services and preserve firewall or network-flow records for unexpected access attempts."
+    ]
+  },
+  "benign_admin_script": {
+    "mitre_tactic": "Execution (TA0002)",
+    "mitre_technique": "Command and Scripting Interpreter (T1059)",
+    "false_positive_checks": [
+      "Verify that the script is signed or hash-matched to the approved internal version.",
+      "Confirm run time, initiating service account, host scope, and job owner against the maintenance schedule.",
+      "Review the documented purpose and expected child processes or network destinations."
+    ],
+    "containment_steps": [
+      "Do not isolate or terminate the process solely on this alert; obtain the approved job owner's confirmation first.",
+      "Document the validation result and tune the local detection rule only through the organization's change process."
+    ]
+  },
+  "failed_vpn_login": {
+    "mitre_tactic": "Credential Access (TA0006)",
+    "mitre_technique": "Brute Force (T1110)",
+    "false_positive_checks": [
+      "Check whether the user reported a password typo, expired password, new device, or recent account change.",
+      "Compare the source address with the user's normal access pattern and approved remote-access locations.",
+      "Review failure count and timing and determine whether a successful login followed the attempts."
+    ],
+    "containment_steps": [
+      "Preserve VPN authentication records and apply the standard account-protection workflow if attempts remain suspicious.",
+      "Contact the user through a trusted channel and monitor for additional failures or unexpected sessions."
+    ]
+  },
+  "scheduled_backup": {
+    "mitre_tactic": "Execution (TA0002)",
+    "mitre_technique": "Command and Scripting Interpreter (T1059)",
+    "false_positive_checks": [
+      "Verify the scheduled job ID, backup window, approved service account, and change record.",
+      "Confirm the script signature or known hash and expected destination paths.",
+      "Compare file and network activity with the normal backup baseline and previous successful runs."
+    ],
+    "containment_steps": [
+      "Preserve job logs and confirm authorization with the backup service owner before taking action.",
+      "Escalate only if the script, destination, account, or execution context differs from the approved backup profile."
+    ]
+  },
+  "brute_force_rdp": {
+    "mitre_tactic": "Credential Access (TA0006)",
+    "mitre_technique": "Brute Force: Password Guessing (T1110.001)",
+    "false_positive_checks": [
+      "Check whether the source belongs to an approved remote-support gateway or authorized security test.",
+      "Validate the targeted account, lockout history, and support ticket for expected authentication retries.",
+      "Look for successful sessions, unusual source addresses, and related account activity in the same time window."
+    ],
+    "containment_steps": [
+      "Preserve RDP and identity events and follow the approved remote-access restriction process if unauthorized activity is confirmed.",
+      "Coordinate account protection with the identity team and review other systems accessed by the account."
+    ]
+  }
+}

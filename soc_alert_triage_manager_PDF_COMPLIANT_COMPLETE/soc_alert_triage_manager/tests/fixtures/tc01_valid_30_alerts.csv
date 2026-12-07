@@ -1,0 +1,31 @@
+alert_id,timestamp,source,username,host,source_ip,event_type,description,severity_hint
+ALT-1001,2026-12-07T08:00:00Z,Email_Gateway,a.hassan,FIN-LAPTOP-12,198.51.100.41,phishing_attachment,Synthetic stage 1/5: an unexpected invoice attachment was delivered to a.hassan on FIN-LAPTOP-12.,High
+ALT-1002,2026-12-07T08:06:00Z,EDR,a.hassan,FIN-LAPTOP-12,198.51.100.41,suspicious_powershell,Synthetic stage 2/5: a child process launched an encoded PowerShell command shortly after the attachment event.,High
+ALT-1003,2026-12-07T08:13:00Z,Windows_Security,a.hassan,FIN-LAPTOP-12,198.51.100.41,privilege_escalation,Synthetic stage 3/5: the user context was observed receiving an unexpected elevated token.,Critical
+ALT-1004,2026-12-07T08:24:00Z,Windows_Security,a.hassan,FIN-LAPTOP-12,198.51.100.41,lateral_movement_smb,Synthetic stage 4/5: the account initiated an SMB administrative-share session to CORE-FS-02 without an associated change ticket.,High
+ALT-1005,2026-12-07T08:36:00Z,DNS_Sensor,a.hassan,FIN-LAPTOP-12,198.51.100.41,unusual_outbound_dns,Synthetic stage 5/5: repeated high-entropy DNS TXT queries followed the SMB activity.,Critical
+ALT-1006,2026-12-07T08:43:00Z,Linux_Auth,svc_batch,LINUX-APP-02,203.0.113.77,brute_force_rdp,Repeated SSH failures targeted a service account from a documentation-range address.,High
+ALT-1007,2026-12-07T08:49:00Z,VPN_Gateway,m.samir,VPN-GW-01,203.0.113.88,failed_vpn_login,Repeated VPN authentication failures were recorded for a remote-access account.,Medium
+ALT-1008,2026-12-07T09:02:00Z,EDR,r.saleh,HR-WS-14,10.20.14.23,suspicious_powershell,An unsigned script invoked PowerShell from a user-writable directory; owner confirmation is pending.,Medium
+ALT-1009,2026-12-07T09:18:00Z,Network_IDS,unknown,ENG-SRV-04,10.20.44.90,port_scan_internal,A workstation probed multiple internal server ports outside the authorized scan window.,Medium
+ALT-1010,2026-12-07T09:27:00Z,Linux_Auth,root,LINUX-DB-03,198.51.100.91,brute_force_rdp,A high rate of failed root SSH authentication attempts was recorded.,Critical
+ALT-1011,2026-12-07T09:34:00Z,Email_Gateway,s.mostafa,MKT-WS-12,192.0.2.44,phishing_attachment,An unexpected archive attachment was delivered and flagged by local training policy.,High
+ALT-1012,2026-12-07T09:42:00Z,DNS_Sensor,svc_web,WEB-SRV-02,10.20.2.22,unusual_outbound_dns,A web host generated TXT lookups to a newly observed domain above baseline.,Medium
+ALT-1013,2026-12-07T09:55:00Z,Windows_Security,p.kamal,OPS-WS-03,10.20.3.19,privilege_escalation,A standard account was added to a local administrators group without a change record.,High
+ALT-1014,2026-12-07T10:03:00Z,VPN_Gateway,d.youssef,VPN-GW-01,203.0.113.105,failed_vpn_login,Repeated failures targeted a remote-access account; no successful session is shown.,High
+ALT-1015,2026-12-07T10:14:00Z,EDR,f.ahmed,FIN-WS-19,10.20.19.28,suspicious_powershell,PowerShell spawned an unexpected network utility from a temporary folder.,High
+ALT-1016,2026-12-07T10:28:00Z,Network_IDS,unknown,LAB-WS-06,10.20.6.66,port_scan_internal,An internal endpoint contacted multiple administrative ports; source owner confirmation is pending.,Medium
+ALT-1017,2026-12-07T10:39:00Z,DNS_Sensor,svc_app,APP-SRV-07,10.20.7.27,unusual_outbound_dns,Repeated TXT lookups to a newly observed domain were detected from an application host.,High
+ALT-1018,2026-12-07T10:51:00Z,EDR,h.mohamed,FIN-WS-22,10.20.22.33,suspicious_powershell,A hidden PowerShell window attempted to modify a protected registry location.,High
+ALT-1019,2026-12-07T11:06:00Z,Windows_Security,it.support,CORE-DC-01,10.20.0.15,brute_force_rdp,A privileged support account had repeated RDP authentication failures.,Critical
+ALT-1020,2026-12-07T11:17:00Z,Windows_Security,svc_deploy,APP-SRV-05,10.20.5.17,lateral_movement_smb,An SMB administrative-share session was observed outside the normal deployment window.,High
+ALT-1021,2026-12-07T11:30:00Z,Backup_Scheduler,svc_backup,FILE-SRV-02,10.20.2.15,scheduled_backup,FALSE POSITIVE: scheduled IT backup job BKP-204 ran within the approved backup window.,Low
+ALT-1022,2026-12-07T11:35:00Z,Vulnerability_Scanner,scanner_svc,SCAN-VM-01,10.20.5.50,port_scan_internal,FALSE POSITIVE: approved vulnerability scanner performed its documented weekly subnet scan.,Low
+ALT-1023,2026-12-07T11:40:00Z,Endpoint_Management,svc_sccm,FIN-WS-08,10.20.8.31,benign_admin_script,FALSE POSITIVE: signed SCCM maintenance script ran during the approved patch window.,Low
+ALT-1024,2026-12-07T11:45:00Z,Windows_Security,svc_deploy,APP-SRV-05,10.20.5.17,benign_admin_script,FALSE POSITIVE: internal deployment agent ran its signed release script during an approved change.,Low
+ALT-1025,2026-12-07T11:50:00Z,Linux_Audit,svc_logrotate,LINUX-WEB-01,10.20.1.10,benign_admin_script,FALSE POSITIVE: scheduled log rotation ran under its dedicated service account.,Low
+ALT-1026,2026-12-07T11:55:00Z,IT_Automation,svc_patch,CORE-DC-02,10.20.0.16,scheduled_backup,FALSE POSITIVE: authorized configuration backup completed under a documented change ticket.,Low
+ALT-1027,,Backup_Scheduler,svc_backup,FILE-SRV-03,10.20.2.16,scheduled_backup,Edge case: original timestamp is missing; source record remains available for review.,Low
+ALT-1028,yesterday after lunch,Vulnerability_Scanner,scanner_svc,SCAN-VM-02,10.20.5.51,port_scan_internal,Edge case: timestamp is malformed; scanner scope still requires verification.,Medium
+ALT-1029,2026-12-07T12:04:00Z,VPN_Gateway,,VPN-GW-02,,failed_vpn_login,Edge case: username and source IP are blank in the original feed.,Low
+ALT-1030,2026-12-07T12:11:00Z,EDR,n.ali,,10.20.8.44,suspicious_powershell,Edge case: optional host is blank; endpoint identity requires enrichment.,Medium
