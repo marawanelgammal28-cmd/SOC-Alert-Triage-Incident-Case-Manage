@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from html import escape
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -211,7 +212,7 @@ def create_case_from_alerts(
 
 
 st.set_page_config(
-    page_title="SOC Alert Triage & Incident Case Manager",
+    page_title="SOC Alert Triage | Security Operations",
     page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -219,10 +220,70 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .block-container {padding-top:1.35rem; padding-bottom:2rem; max-width:1600px;}
-    [data-testid="stMetric"] {background:rgba(90,110,140,.10); padding:12px 14px; border-radius:10px; border:1px solid rgba(128,145,170,.18);}
-    .soc-subtitle {color:#9aa7b8; font-size:.92rem; margin-top:-.5rem;}
-    div[data-testid="stExpander"] {border-radius:10px;}
+    :root { --soc-bg:#111B2B; --soc-sidebar:#1D2B3D; --soc-panel:#202F43; --soc-border:#3A4B60; }
+    html,body,[data-testid="stAppViewContainer"],.stApp {background:#111B2B!important;color:#F0F4FA!important;}
+    [data-testid="stHeader"] {background:rgba(17,27,43,.96)!important;}
+    .block-container {padding:1rem 1.5rem 2.2rem!important;max-width:1700px;}
+    [data-testid="stSidebar"] {background:linear-gradient(180deg,#1D2B3D,#1A2839)!important;border-right:1px solid #35465A;min-width:225px!important;max-width:225px!important;}
+    [data-testid="stSidebar"]>div:first-child {padding-top:1rem;}
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {color:#AEBCCC;}
+    .soc-brand {display:flex;align-items:center;gap:10px;padding:5px 6px 17px;border-bottom:1px solid #35465A;margin-bottom:16px;}
+    .soc-brand-icon {font-size:25px;color:#BFD0E2;width:28px;}
+    .soc-brand-title {font-size:19px;font-weight:800;color:#F3F6FA;line-height:1.1;letter-spacing:-.03em;}
+    .soc-brand-sub {font-size:9px;color:#9BAABD;letter-spacing:.14em;margin-top:4px;}
+    .soc-nav-heading {font-size:9px;font-weight:800;color:#778BA3;letter-spacing:.14em;text-transform:uppercase;margin:17px 0 6px 9px;}
+    [data-testid="stSidebar"] .stButton {margin:0!important;}
+    [data-testid="stSidebar"] .stButton button {width:100%;min-height:35px;text-align:left;justify-content:flex-start;border:1px solid transparent;border-radius:7px;padding:6px 10px;background:transparent;color:#D0DAE6;font-size:12px;font-weight:500;box-shadow:none;margin:1px 0!important;}
+    [data-testid="stSidebar"] .stButton button:hover {background:#26384D;border-color:#344A63;color:#F5F8FC;}
+    [data-testid="stSidebar"] .stButton button[kind="primary"] {background:#2B4158;border-color:#3B5B76;color:#F6FAFF;box-shadow:inset 3px 0 0 #58D4E7;}
+    .soc-sidebar-foot {font-size:9px;line-height:1.55;color:#778BA1;border-top:1px solid #35465A;padding:11px 5px 0;margin-top:16px;}
+    .soc-top-title {font-size:18px;font-weight:800;color:#F1F5FA;line-height:1.1;}
+    .soc-top-sub {font-size:9px;letter-spacing:.1em;color:#91A3B7;margin-top:4px;}
+    .soc-top-status {font-size:10px;color:#B8C4D2;white-space:nowrap;text-align:right;padding-top:7px;}
+    .soc-top-status span {color:#65DCA8;font-size:13px;margin-right:5px;}
+    [data-testid="stTextInput"] input,[data-testid="stTextArea"] textarea,[data-testid="stNumberInput"] input {background:#2A394C!important;border:1px solid #45576D!important;border-radius:8px!important;color:#F0F4F9!important;}
+    [data-testid="stTextInput"] input::placeholder {color:#AAB7C6!important;}
+    [data-testid="stSelectbox"] div[data-baseweb="select"]>div,[data-testid="stMultiSelect"] div[data-baseweb="select"]>div {background:#243448;border-color:#44576D;border-radius:8px;color:#EEF3F8;}
+    [data-testid="stMetric"] {background:#202F43;border:1px solid #3A4B60;padding:12px 14px;border-radius:10px;}
+    [data-testid="stMetricLabel"] {color:#AEBCCC!important;}
+    [data-testid="stMetricValue"] {color:#F1F5FA!important;}
+    [data-testid="stVerticalBlockBorderWrapper"] {background:linear-gradient(145deg,#1F2E42,#1B293B)!important;border:1px solid #3B4C61!important;border-radius:13px!important;}
+    [data-testid="stDataFrame"] {border:1px solid #3A4C61;border-radius:9px;overflow:hidden;}
+    .stButton button,.stDownloadButton button {border-radius:8px;border:1px solid #465B73;font-weight:650;}
+    .stButton button[kind="primary"],.stDownloadButton button[kind="primary"] {background:linear-gradient(100deg,#159DB5,#3477D5);border:0;color:white;}
+    h1,h2,h3,h4 {color:#F0F4F9!important;letter-spacing:-.025em;}
+    [data-testid="stCaptionContainer"] {color:#A5B2C1;}
+    hr {border-color:#35465B!important;}
+    .soc-kpi-card {height:178px;display:flex;align-items:center;gap:18px;padding:18px;border-radius:13px;border:1px solid #3A4B60;background:linear-gradient(145deg,#202F43,#1B293B);box-shadow:0 8px 22px rgba(0,0,0,.12);overflow:hidden;}
+    .soc-ring {flex:0 0 114px;width:114px;height:114px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--ring-color) calc(var(--ring-pct)*1%),#39495D 0);}
+    .soc-ring:before {content:"";position:absolute;inset:8px;background:#1D2B3D;border-radius:50%;border:1px solid #35465A;}
+    .soc-ring-center {z-index:1;color:#DDE6F0;font-size:11px;font-weight:700;}
+    .soc-kpi-copy {min-width:0;}
+    .soc-kpi-label {font-size:13px;color:#F0F4FA;font-weight:550;}
+    .soc-kpi-value {font-size:37px;font-weight:800;letter-spacing:-.045em;line-height:1.15;margin-top:4px;}
+    .soc-kpi-detail {font-size:11px;color:#A9B5C4;margin-top:4px;}
+    .soc-row-gap {height:16px;}
+    .soc-panel-title {font-size:15px;font-weight:750;color:#F0F4FA;margin:0 0 9px;}
+    .soc-progress-item {margin:12px 0 15px;}
+    .soc-progress-label {display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#E4EAF2;margin-bottom:5px;}
+    .soc-progress-label strong {font-size:12px;color:#F2F5F9;}
+    .soc-progress-track {height:7px;background:#3A4A5F;border-radius:10px;overflow:hidden;}
+    .soc-progress-fill {height:100%;border-radius:10px;}
+    .soc-activity-row {display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(65,83,105,.58);}
+    .soc-activity-row:last-child {border-bottom:0;}
+    .soc-activity-dot {flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-top:5px;}
+    .soc-activity-main {flex:1;min-width:0;}
+    .soc-activity-action {font-size:12px;color:#E7EDF5;font-weight:500;line-height:1.35;}
+    .soc-activity-meta {font-size:10px;color:#A4B2C2;margin-top:3px;}
+    .soc-activity-time {font-size:9px;color:#8FA0B4;white-space:nowrap;text-align:right;max-width:115px;}
+    .soc-health-item {display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 0 3px;}
+    .soc-health-ring {width:70px;height:70px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--ring-color) calc(var(--ring-pct)*1%),#3B4B60 0);}
+    .soc-health-ring:before {content:"";position:absolute;inset:6px;border-radius:50%;background:#1D2B3D;border:1px solid #35465A;}
+    .soc-health-ring span {z-index:1;color:var(--ring-color);font-size:13px;font-weight:750;}
+    .soc-health-label {font-size:10px;color:#E5EBF3;text-align:center;line-height:1.2;}
+    .soc-empty-chart {height:205px;display:flex;align-items:center;justify-content:center;color:#A9B6C5;font-size:12px;text-align:center;}
+    @media(max-width:1050px){.block-container{padding:1rem!important}.soc-kpi-card{height:150px;gap:12px;padding:13px}.soc-ring{flex-basis:92px;width:92px;height:92px}.soc-kpi-value{font-size:29px;}}
+    @media(max-width:700px){[data-testid="stSidebar"]{min-width:190px!important;max-width:190px!important}.soc-top-status{display:none}.soc-kpi-card{height:132px}.soc-ring{flex-basis:78px;width:78px;height:78px}.soc-kpi-value{font-size:25px;}}
     </style>
     """,
     unsafe_allow_html=True,
@@ -230,51 +291,142 @@ st.markdown(
 init_db(DB_PATH)
 playbooks = load_playbooks()
 
-st.title("🛡️ SOC Alert Triage and Incident Case Manager")
-st.markdown('<div class="soc-subtitle">Offline SOC operations workspace · Synthetic training data · Local SQLite evidence store</div>', unsafe_allow_html=True)
-
 if "analyst_name" not in st.session_state:
     st.session_state["analyst_name"] = "SOC Analyst"
 if "critical_assets_text" not in st.session_state:
     st.session_state["critical_assets_text"] = "FIN-SRV-01, DC-01, DB-PROD-01"
+if "soc_page" not in st.session_state:
+    st.session_state["soc_page"] = "Dashboard"
+
+
+def _soc_percent(part: int | float, total: int | float) -> int:
+    if not total:
+        return 0
+    return max(0, min(100, round((float(part) / float(total)) * 100)))
+
+
+def _soc_ring_card(label: str, value: int, detail: str, percent: int, color: str, center: str) -> None:
+    st.markdown(
+        f"""
+        <div class="soc-kpi-card">
+          <div class="soc-ring" style="--ring-pct:{max(0,min(100,int(percent)))};--ring-color:{color}">
+            <div class="soc-ring-center">{escape(center)}</div>
+          </div>
+          <div class="soc-kpi-copy">
+            <div class="soc-kpi-label">{escape(label)}</div>
+            <div class="soc-kpi-value" style="color:{color}">{value:,}</div>
+            <div class="soc-kpi-detail">{escape(detail)}</div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _soc_progress(label: str, percent: int, color: str) -> None:
+    percent = max(0, min(100, int(percent)))
+    st.markdown(
+        f"""
+        <div class="soc-progress-item">
+          <div class="soc-progress-label"><span>{escape(label)}</span><strong>{percent}%</strong></div>
+          <div class="soc-progress-track"><div class="soc-progress-fill" style="width:{percent}%;background:{color}"></div></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _soc_health(label: str, percent: int, color: str) -> None:
+    percent = max(0, min(100, int(percent)))
+    st.markdown(
+        f"""
+        <div class="soc-health-item">
+          <div class="soc-health-ring" style="--ring-pct:{percent};--ring-color:{color}"><span>{percent}%</span></div>
+          <div class="soc-health-label">{escape(label)}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _soc_nav(label: str, page: str, key: str) -> None:
+    active = st.session_state.get("soc_page", "Dashboard") == page
+    if st.button(label, key=key, type="primary" if active else "secondary", use_container_width=True):
+        st.session_state["soc_page"] = page
+        st.rerun()
+
 
 with st.sidebar:
-    st.header("SOC Workspace")
-    analyst = st.text_input("Active Analyst Name", key="analyst_name").strip() or "SOC Analyst"
-    uploaded_files = st.file_uploader("Import alert files (CSV / JSON)", type=["csv", "json"], accept_multiple_files=True, key="soc_file_upload")
-    if st.button("Import Uploaded File(s)", use_container_width=True, disabled=not uploaded_files):
-        outcomes = [ingest_uploaded_bytes(item.name, item.getvalue(), DB_PATH, actor=analyst) for item in uploaded_files]
-        st.session_state["last_ingestion_results"] = outcomes
-        for outcome in outcomes:
-            record_audit(analyst, "IMPORT_UPLOADED_FILE", outcome.get("file_name", "uploaded"), outcome)
-        st.rerun()
-    if st.button("Load Built-in Demo Dataset", type="primary", use_container_width=True):
-        outcome = ingest_file(DATA_DIR / "synthetic_alerts.csv", DB_PATH, actor=analyst)
-        st.session_state["last_ingestion_results"] = [outcome]
-        record_audit(analyst, "LOAD_BUILTIN_DEMO_DATASET", "synthetic_alerts.csv", outcome)
-        st.rerun()
-    st.divider()
-    critical_assets_text = st.text_input(
-        "Critical Assets (comma-separated)",
-        help="These hosts receive the +15 critical-asset bonus in case risk scores.",
-        key="critical_assets_text",
+    st.markdown(
+        '<div class="soc-brand"><div class="soc-brand-icon">☷</div><div><div class="soc-brand-title">Dashboard</div><div class="soc-brand-sub">SOC ALERT TRIAGE</div></div></div>',
+        unsafe_allow_html=True,
     )
-    critical_assets = parse_critical_assets(critical_assets_text)
-    st.caption(f"{len(critical_assets)} critical asset(s) configured")
-    with st.expander("Database Maintenance"):
-        st.caption("Reset deletes alerts, cases, and notes. The audit trail is preserved and records the reset.")
-        confirm_reset = st.checkbox("I understand this clears local operational records", key="confirm_operational_reset")
-        if st.button("Reset Alerts / Cases / Notes", disabled=not confirm_reset, use_container_width=True):
-            reset_counts = reset_operational_data(DB_PATH, actor=analyst)
-            st.session_state.pop("last_blast_radius", None)
-            st.session_state.pop("last_blast_radius_source", None)
-            st.success(f"Reset complete: {reset_counts['deleted_alerts']} alerts, {reset_counts['deleted_cases']} cases, {reset_counts['deleted_notes']} notes removed. Audit history preserved.")
+    _soc_nav("▦   Dashboard", "Dashboard", "soc_nav_dashboard")
+    _soc_nav("♧   Alerts", "Alerts", "soc_nav_alerts")
+    _soc_nav("⌕   Alert Investigation", "Alert Investigation", "soc_nav_investigation")
+    st.markdown('<div class="soc-nav-heading">Incidents</div>', unsafe_allow_html=True)
+    _soc_nav("▤   Incident Details", "Incident Details", "soc_nav_incident_details")
+    _soc_nav("◈   Investigation Results", "Investigation Results", "soc_nav_results")
+    _soc_nav("▦   Financial Impact Assessment", "Financial Impact Assessment", "soc_nav_financial")
+    _soc_nav("▧   Generate Report", "Generate Report", "soc_nav_reports")
+    st.markdown('<div class="soc-nav-heading">Analysis</div>', unsafe_allow_html=True)
+    _soc_nav("⌁   Analytics", "Analytics", "soc_nav_analytics")
+    st.markdown('<div class="soc-nav-heading">Configuration</div>', unsafe_allow_html=True)
+    _soc_nav("⚙   Settings", "Settings", "soc_nav_settings")
+    with st.expander("Analyst & data controls", expanded=False):
+        analyst = st.text_input("Active Analyst Name", key="analyst_name").strip() or "SOC Analyst"
+        uploaded_files = st.file_uploader("Import alert files (CSV / JSON)", type=["csv", "json"], accept_multiple_files=True, key="soc_file_upload")
+        if st.button("Import Uploaded File(s)", use_container_width=True, disabled=not uploaded_files, key="soc_import_files"):
+            outcomes = [ingest_uploaded_bytes(item.name, item.getvalue(), DB_PATH, actor=analyst) for item in uploaded_files]
+            st.session_state["last_ingestion_results"] = outcomes
+            for outcome in outcomes:
+                record_audit(analyst, "IMPORT_UPLOADED_FILE", outcome.get("file_name", "uploaded"), outcome)
             st.rerun()
-    st.divider()
-    st.caption(f"Local database: `{DB_PATH.name}`")
-    st.caption("No live APIs, external lookups, or network calls are used.")
+        if st.button("Load Built-in Demo Dataset", type="primary", use_container_width=True, key="soc_load_demo"):
+            outcome = ingest_file(DATA_DIR / "synthetic_alerts.csv", DB_PATH, actor=analyst)
+            st.session_state["last_ingestion_results"] = [outcome]
+            record_audit(analyst, "LOAD_BUILTIN_DEMO_DATASET", "synthetic_alerts.csv", outcome)
+            st.rerun()
+        st.divider()
+        critical_assets_text = st.text_input("Critical Assets (comma-separated)", help="These hosts receive the +15 critical-asset bonus in case risk scores.", key="critical_assets_text")
+        critical_assets = parse_critical_assets(critical_assets_text)
+        st.caption(f"{len(critical_assets)} critical asset(s) configured")
+        with st.expander("Database Maintenance"):
+            st.caption("Reset deletes alerts, cases, and notes. The audit trail is preserved and records the reset.")
+            confirm_reset = st.checkbox("I understand this clears local operational records", key="confirm_operational_reset")
+            if st.button("Reset Alerts / Cases / Notes", disabled=not confirm_reset, use_container_width=True):
+                reset_counts = reset_operational_data(DB_PATH, actor=analyst)
+                st.session_state.pop("last_blast_radius", None)
+                st.session_state.pop("last_blast_radius_source", None)
+                st.success(f"Reset complete: {reset_counts['deleted_alerts']} alerts, {reset_counts['deleted_cases']} cases, {reset_counts['deleted_notes']} notes removed. Audit history preserved.")
+                st.rerun()
+        st.caption(f"Local database: {DB_PATH.name}")
+        st.caption("No live APIs, external lookups, or network calls are used.")
 
-sync_all_case_scores(critical_assets)
+    analyst = str(st.session_state.get("analyst_name") or "SOC Analyst").strip() or "SOC Analyst"
+    critical_assets_text = str(st.session_state.get("critical_assets_text") or "FIN-SRV-01, DC-01, DB-PROD-01")
+    critical_assets = parse_critical_assets(critical_assets_text)
+    st.markdown('<div class="soc-sidebar-foot">LOCAL SQLITE STORAGE<br>NO EXTERNAL THREAT-INTEL API REQUIRED<br>SYNTHETIC TRAINING DATA</div>', unsafe_allow_html=True)
+
+title_col, search_col, status_col = st.columns([1.0, 2.3, 1.0])
+with title_col:
+    st.markdown('<div class="soc-top-title">SOC Operations</div><div class="soc-top-sub">ALERT TRIAGE / INCIDENT RESPONSE</div>', unsafe_allow_html=True)
+with search_col:
+    with st.form("soc_global_search_form"):
+        q_col, b_col = st.columns([5.0, 1.0])
+        with q_col:
+            global_query = st.text_input("Global search", placeholder="Search alerts, IPs, CVEs, users...", label_visibility="collapsed", key="soc_global_query")
+        with b_col:
+            search_submitted = st.form_submit_button("Search", use_container_width=True)
+    if search_submitted and global_query.strip():
+        st.session_state["alert_search_text"] = global_query.strip()
+        st.session_state["soc_page"] = "Alert Investigation"
+        st.rerun()
+with status_col:
+    st.markdown('<div class="soc-top-status"><span>●</span> LOCAL DATABASE CONNECTED</div>', unsafe_allow_html=True)
+st.markdown('<div style="height:1px;background:#334359;margin:0 0 20px"></div>', unsafe_allow_html=True)
+active_page = st.session_state.get("soc_page", "Dashboard")
+
 
 if "last_ingestion_results" in st.session_state:
     for ingestion_result in st.session_state.pop("last_ingestion_results"):
@@ -284,67 +436,118 @@ if "last_ingestion_results" in st.session_state:
 all_alerts = get_alerts_with_sla(DB_PATH)
 all_cases = get_cases(DB_PATH)
 
-# The PDF specifies four dedicated analyst workspaces. Smart suggestions are
-# included in the Overview, matching the required SOC command overview.
-tab_overview, tab_triage, tab_cases, tab_audit = st.tabs(
-    [
-        "📊 SOC Executive Overview & KPIs",
-        "🔎 Alert Triage & Entity Inspector",
-        "📁 Incident Case Manager & Attack Timeline",
-        "🧾 Audit Log & Data Health",
-    ]
-)
-
+# Sidebar navigation selects one analyst workspace at a time.
 # ---------------------------------------------------------------------------
-# TAB 1 — OVERVIEW & KPIs
+# DASHBOARD — REFERENCE-STYLE SOC OVERVIEW
 # ---------------------------------------------------------------------------
-with tab_overview:
-    st.subheader("SOC Operations Overview")
+if active_page in {"Dashboard", "Analytics"}:
     total_alerts = len(all_alerts)
-    unclassified_count = sum(str(a.get("classification") or "Unclassified") == "Unclassified" for a in all_alerts)
-    true_positive_count = sum(str(a.get("classification") or "").casefold() == "true positive" for a in all_alerts)
-    open_cases = [case for case in all_cases if str(case.get("status") or "Open").casefold() not in {"closed", "resolved"}]
-    p1_cases = [case for case in all_cases if int(case.get("risk_score") or 0) >= 75]
-    kpis = st.columns(5)
-    kpis[0].metric("Total Alerts", total_alerts)
-    kpis[1].metric("Unclassified Queue", unclassified_count)
-    kpis[2].metric("True Positives", true_positive_count)
-    kpis[3].metric("Open Cases", len(open_cases))
-    kpis[4].metric("P1 Critical Cases", len(p1_cases))
+    critical_count = sum(str(a.get("current_severity") or "").title() == "Critical" for a in all_alerts)
+    triaged_count = sum(str(a.get("classification") or "").casefold() in {"true positive", "false positive"} for a in all_alerts)
+    triaged_percent = _soc_percent(triaged_count, total_alerts)
+    critical_percent = _soc_percent(critical_count, total_alerts)
 
-    st.markdown("#### SLA Response Governance")
+    k1, k2, k3 = st.columns(3, gap="medium")
+    with k1:
+        _soc_ring_card("Total Alerts", total_alerts, "All imported alert records", 100 if total_alerts else 0, "#59D4E7", "ALL")
+    with k2:
+        _soc_ring_card("Critical Threats", critical_count, f"{critical_percent}% of stored alerts", critical_percent, "#EF5D9B", f"{critical_percent}%")
+    with k3:
+        _soc_ring_card("Triaged Alerts", triaged_count, f"{triaged_percent}% of alerts classified", triaged_percent, "#DCE85C", f"{triaged_percent}%")
+
+    st.markdown("<div class='soc-row-gap'></div>", unsafe_allow_html=True)
+    left, right = st.columns([1.04, 1.0], gap="medium")
+    with left:
+        with st.container(border=True):
+            st.markdown("<div class='soc-panel-title'>Alert Volumes</div>", unsafe_allow_html=True)
+            st.caption("Verified alert timestamps grouped by UTC hour of day.")
+            timestamp_rows = [item for item in all_alerts if int(item.get("timestamp_valid") or 0) == 1 and item.get("timestamp")]
+            if timestamp_rows:
+                volume_frame = pd.DataFrame(timestamp_rows)
+                volume_frame["parsed_timestamp"] = pd.to_datetime(volume_frame["timestamp"], utc=True, errors="coerce")
+                volume_frame = volume_frame.dropna(subset=["parsed_timestamp"])
+                if not volume_frame.empty:
+                    volume_frame["hour"] = volume_frame["parsed_timestamp"].dt.hour
+                    total_by_hour = volume_frame.groupby("hour").size().reindex(range(24), fill_value=0)
+                    critical_by_hour = volume_frame[volume_frame["current_severity"].astype(str).str.title() == "Critical"].groupby("hour").size().reindex(range(24), fill_value=0)
+                    chart_frame = pd.DataFrame({
+                        "hour": list(range(24)),
+                        "All alerts": total_by_hour.values,
+                        "Critical": critical_by_hour.values,
+                    })
+                    if px is not None:
+                        figure = px.line(
+                            chart_frame, x="hour", y=["All alerts", "Critical"],
+                            color_discrete_map={"All alerts": "#59D4E7", "Critical": "#EF5D9B"},
+                        )
+                        figure.update_traces(line_shape="spline", line_width=2.5)
+                        figure.update_layout(
+                            template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                            margin=dict(l=10,r=10,t=8,b=18), height=225, legend=dict(orientation="h",y=1.12,x=0),
+                        )
+                        figure.update_xaxes(tickmode="array",tickvals=[0,6,12,18,23],ticktext=["00:00","06:00","12:00","18:00","24:00"],gridcolor="#344459")
+                        figure.update_yaxes(rangemode="tozero",gridcolor="#344459")
+                        st.plotly_chart(figure,use_container_width=True,config={"displayModeBar":False})
+                    else:
+                        st.line_chart(chart_frame.set_index("hour"),height=225)
+                else:
+                    st.markdown("<div class='soc-empty-chart'>No verified timestamp values can be plotted.</div>",unsafe_allow_html=True)
+            else:
+                st.markdown("<div class='soc-empty-chart'>No verified alert timestamps are available yet.</div>",unsafe_allow_html=True)
+
     sla_summary = get_sla_summary(all_alerts)
-    sla_cols = st.columns(4)
-    sla_cols[0].metric("SLA On Track", sla_summary["On Track"])
-    sla_cols[1].metric("SLA At Risk", sla_summary["At Risk"])
-    sla_cols[2].metric("SLA Breached", sla_summary["Breached"])
-    sla_cols[3].metric("First Response Met", sla_summary["Met"])
+    with right:
+        with st.container(border=True):
+            st.markdown("<div class='soc-panel-title'>Alert Disposition &amp; SLA</div>", unsafe_allow_html=True)
+            resolved_count = sum(str(a.get("status") or "").casefold() in {"closed", "resolved"} for a in all_alerts)
+            escalated_count = sum(str(a.get("status") or "").casefold() == "escalated" for a in all_alerts)
+            false_positive_count = sum(str(a.get("classification") or "").casefold() == "false positive" for a in all_alerts)
+            _soc_progress("Resolved / Closed", _soc_percent(resolved_count,total_alerts), "#59D4E7")
+            _soc_progress("Escalated", _soc_percent(escalated_count,total_alerts), "#A979E7")
+            _soc_progress("False Positive", _soc_percent(false_positive_count,total_alerts), "#7897F2")
+            _soc_progress("SLA Met", _soc_percent(sla_summary.get("Met",0),total_alerts), "#F06A70")
+            st.caption("Percentages use all stored alerts as the denominator.")
 
-    st.markdown("#### Security Operations Analytics")
-    if all_alerts:
-        col_a, col_b = st.columns(2)
-        with col_a:
-            severity_frame = pd.DataFrame(all_alerts).groupby("current_severity", dropna=False).size().reset_index(name="count")
-            render_chart(severity_frame, x="current_severity", y="count", title="Alerts by Severity")
-        with col_b:
-            classification_frame = pd.DataFrame(all_alerts).groupby("classification", dropna=False).size().reset_index(name="count")
-            render_chart(classification_frame, x="classification", y="count", title="Classification Breakdown")
-        host_frame = (
-            pd.DataFrame([a for a in all_alerts if a.get("host") and str(a.get("host")).casefold() not in {"n/a", "unknown"}])
-            .groupby("host").size().reset_index(name="count").sort_values("count", ascending=False).head(10)
-            if any(a.get("host") for a in all_alerts) else pd.DataFrame(columns=["host", "count"])
-        )
-        render_chart(host_frame, x="host", y="count", title="Top Targeted Hosts", horizontal=True)
-        st.markdown("#### Latest Alerts")
-        recent_columns = ["alert_id", "timestamp", "event_type", "current_severity", "classification", "host", "username", "status", "case_id"]
-        st.dataframe(pd.DataFrame(all_alerts)[recent_columns].head(15), use_container_width=True, hide_index=True)
-    else:
-        st.info("No alerts have been ingested. Use the sidebar demo button or import a local CSV/JSON file.")
+    st.markdown("<div class='soc-row-gap'></div>", unsafe_allow_html=True)
+    left, right = st.columns([1.04, 1.0], gap="medium")
+    with left:
+        with st.container(border=True):
+            st.markdown("<div class='soc-panel-title'>Recent Activities</div>", unsafe_allow_html=True)
+            recent_events = get_audit_logs(DB_PATH, limit=4)
+            if recent_events:
+                event_colors = ["#59D4E7","#EF5D9B","#DCE85C","#A979E7"]
+                for event_index, event in enumerate(recent_events):
+                    actor_text = escape(str(event.get("actor") or "Analyst"))
+                    action_text = escape(str(event.get("action") or "Activity"))
+                    target_text = escape(str(event.get("target_id") or ""))
+                    time_text = escape(str(event.get("timestamp") or ""))
+                    color = event_colors[event_index % len(event_colors)]
+                    st.markdown(
+                        f'<div class="soc-activity-row"><span class="soc-activity-dot" style="background:{color}"></span><div class="soc-activity-main"><div class="soc-activity-action">{action_text}</div><div class="soc-activity-meta">{actor_text} · {target_text}</div></div><div class="soc-activity-time">{time_text}</div></div>',
+                        unsafe_allow_html=True,
+                    )
+            else:
+                st.caption("No analyst activity has been recorded yet.")
+    with right:
+        with st.container(border=True):
+            st.markdown("<div class='soc-panel-title'>System Status / Health</div>", unsafe_allow_html=True)
+            chain_status = verify_audit_chain(DB_PATH)
+            health_cols = st.columns(4)
+            health_data = [
+                ("SLA On Track", _soc_percent(sla_summary.get("On Track",0), total_alerts), "#EF6A70"),
+                ("SLA At Risk", _soc_percent(sla_summary.get("At Risk",0), total_alerts), "#6DE0A8"),
+                ("SLA Breached", _soc_percent(sla_summary.get("Breached",0), total_alerts), "#7897F2"),
+                ("Audit Chain", 100 if chain_status.get("valid") else 0, "#A979E7"),
+            ]
+            for health_col, (health_label, health_percent, health_color) in zip(health_cols, health_data):
+                with health_col:
+                    _soc_health(health_label, health_percent, health_color)
+            st.caption("Indicators reflect SOC workflow and audit records, not live network or endpoint telemetry.")
 
 # ---------------------------------------------------------------------------
 # TAB 2 — TRIAGE QUEUE & INSPECTOR
 # ---------------------------------------------------------------------------
-with tab_triage:
+if active_page in {"Alerts", "Alert Investigation"}:
     st.subheader("Alert Triage Queue & Inspector")
     st.caption("Filter and inspect evidence, validate the local playbook checks, and record analyst decisions.")
     hosts = sorted({str(a.get("host")) for a in all_alerts if a.get("host") and str(a.get("host")).casefold() not in {"n/a", "unknown"}})
@@ -354,7 +557,7 @@ with tab_triage:
     classifications = ["All"] + sorted({str(a.get("classification") or "Unclassified") for a in all_alerts})
 
     f1, f2, f3 = st.columns(3)
-    search_text = f1.text_input("Search alert text / ID")
+    search_text = f1.text_input("Search alert text / ID", key="alert_search_text")
     host_choice = f2.selectbox("Host", ["All"] + hosts)
     user_choice = f3.selectbox("Username", ["All"] + users)
     f4, f5, f6, f7 = st.columns(4)
@@ -516,7 +719,7 @@ with tab_triage:
 # ---------------------------------------------------------------------------
 # SMART CORRELATION SUGGESTIONS — INCLUDED IN WORKSPACE 1
 # ---------------------------------------------------------------------------
-with tab_overview:
+if active_page in {"Dashboard", "Investigation Results"}:
     st.divider()
     st.subheader("Smart Correlation Suggestions & Case Builder")
     st.caption("Transparent time-window and shared-entity correlation. Every promoted cluster becomes an analyst-owned incident case.")
@@ -554,8 +757,8 @@ with tab_overview:
 # ---------------------------------------------------------------------------
 # TAB 3 — INCIDENT CASE MANAGER & TIMELINE
 # ---------------------------------------------------------------------------
-with tab_cases:
-    st.subheader("Incident Case Manager & Timeline")
+if active_page in {"Incident Details", "Generate Report"}:
+    st.subheader("Generate Incident Reports" if active_page == "Generate Report" else "Incident Case Manager & Timeline")
     st.markdown("#### Manual Case Creation")
     unassigned_alerts = get_alerts(DB_PATH, unassigned_only=True)
     unassigned_ids = [item["alert_id"] for item in unassigned_alerts]
@@ -686,10 +889,15 @@ with tab_cases:
                         )
             st.download_button("Download Linked Alerts CSV", alerts_to_csv(case_alerts), file_name=f"{safe_id}_alerts.csv", mime="text/csv")
 
+if active_page == "Financial Impact Assessment":
+    st.subheader("Financial Impact Assessment")
+    st.info("A financial-cost assessment module is not present in this deployed repository version. This navigation entry is included for the requested workspace layout, but no financial estimates are calculated or saved here.")
+    st.caption("The incident risk score is a security-priority score and is not a monetary impact estimate.")
+
 # ---------------------------------------------------------------------------
 # TAB 4 — AUDIT TRAIL & DATA QUALITY
 # ---------------------------------------------------------------------------
-with tab_audit:
+if active_page == "Settings":
     st.subheader("Audit Trail & Data Quality")
     audit_rows = get_audit_logs(DB_PATH, limit=5000)
     audit_search = st.text_input("Search audit trail (actor, action, target, details)")
