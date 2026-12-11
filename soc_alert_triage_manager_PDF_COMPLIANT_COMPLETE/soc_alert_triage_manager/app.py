@@ -719,7 +719,7 @@ if active_page in {"Alerts", "Alert Investigation"}:
 # ---------------------------------------------------------------------------
 # SMART CORRELATION SUGGESTIONS — INCLUDED IN WORKSPACE 1
 # ---------------------------------------------------------------------------
-if active_page in {"Dashboard", "Investigation Results"}:
+if active_page in {"Analytics", "Investigation Results"}:
     st.divider()
     st.subheader("Smart Correlation Suggestions & Case Builder")
     st.caption("Transparent time-window and shared-entity correlation. Every promoted cluster becomes an analyst-owned incident case.")
@@ -898,7 +898,7 @@ if active_page == "Financial Impact Assessment":
 # TAB 4 — AUDIT TRAIL & DATA QUALITY
 # ---------------------------------------------------------------------------
 if active_page == "Settings":
-    st.subheader("Audit Trail & Data Quality")
+    st.subheader("Settings · Audit Trail & Data Quality")
     audit_rows = get_audit_logs(DB_PATH, limit=5000)
     audit_search = st.text_input("Search audit trail (actor, action, target, details)")
     audit_filtered = audit_rows
