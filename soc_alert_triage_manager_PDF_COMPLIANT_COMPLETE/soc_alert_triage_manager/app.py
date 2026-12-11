@@ -391,15 +391,15 @@ with st.sidebar:
         critical_assets_text = st.text_input("Critical Assets (comma-separated)", help="These hosts receive the +15 critical-asset bonus in case risk scores.", key="critical_assets_text")
         critical_assets = parse_critical_assets(critical_assets_text)
         st.caption(f"{len(critical_assets)} critical asset(s) configured")
-        with st.expander("Database Maintenance"):
-            st.caption("Reset deletes alerts, cases, and notes. The audit trail is preserved and records the reset.")
-            confirm_reset = st.checkbox("I understand this clears local operational records", key="confirm_operational_reset")
-            if st.button("Reset Alerts / Cases / Notes", disabled=not confirm_reset, use_container_width=True):
-                reset_counts = reset_operational_data(DB_PATH, actor=analyst)
-                st.session_state.pop("last_blast_radius", None)
-                st.session_state.pop("last_blast_radius_source", None)
-                st.success(f"Reset complete: {reset_counts['deleted_alerts']} alerts, {reset_counts['deleted_cases']} cases, {reset_counts['deleted_notes']} notes removed. Audit history preserved.")
-                st.rerun()
+        st.markdown("**Database Maintenance**")
+        st.caption("Reset deletes alerts, cases, and notes. The audit trail is preserved and records the reset.")
+        confirm_reset = st.checkbox("I understand this clears local operational records", key="confirm_operational_reset")
+        if st.button("Reset Alerts / Cases / Notes", disabled=not confirm_reset, use_container_width=True):
+            reset_counts = reset_operational_data(DB_PATH, actor=analyst)
+            st.session_state.pop("last_blast_radius", None)
+            st.session_state.pop("last_blast_radius_source", None)
+            st.success(f"Reset complete: {reset_counts['deleted_alerts']} alerts, {reset_counts['deleted_cases']} cases, {reset_counts['deleted_notes']} notes removed. Audit history preserved.")
+            st.rerun()
         st.caption(f"Local database: {DB_PATH.name}")
         st.caption("No live APIs, external lookups, or network calls are used.")
 
@@ -534,9 +534,9 @@ if active_page in {"Dashboard", "Analytics"}:
             chain_status = verify_audit_chain(DB_PATH)
             health_cols = st.columns(4)
             health_data = [
-                ("SLA On Track", _soc_percent(sla_summary.get("On Track",0), total_alerts), "#EF6A70"),
-                ("SLA At Risk", _soc_percent(sla_summary.get("At Risk",0), total_alerts), "#6DE0A8"),
-                ("SLA Breached", _soc_percent(sla_summary.get("Breached",0), total_alerts), "#7897F2"),
+                ("SLA On Track", _soc_percent(sla_summary.get("On Track",0), total_alerts), "#6DE0A8"),
+                ("SLA At Risk", _soc_percent(sla_summary.get("At Risk",0), total_alerts), "#DCE85C"),
+                ("SLA Breached", _soc_percent(sla_summary.get("Breached",0), total_alerts), "#EF6A70"),
                 ("Audit Chain", 100 if chain_status.get("valid") else 0, "#A979E7"),
             ]
             for health_col, (health_label, health_percent, health_color) in zip(health_cols, health_data):
