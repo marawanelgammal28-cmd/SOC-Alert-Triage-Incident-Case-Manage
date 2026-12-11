@@ -480,7 +480,7 @@ if active_page in {"Dashboard", "Analytics"}:
                             chart_frame, x="hour", y=["All alerts", "Critical"],
                             color_discrete_map={"All alerts": "#59D4E7", "Critical": "#EF5D9B"},
                         )
-                        figure.update_traces(line_shape="spline", line_width=2.5)
+                        figure.update_traces(line=dict(shape="spline", width=2.5))
                         figure.update_layout(
                             template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                             margin=dict(l=10,r=10,t=8,b=18), height=225, legend=dict(orientation="h",y=1.12,x=0),
